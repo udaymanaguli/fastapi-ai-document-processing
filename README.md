@@ -1,4 +1,4 @@
-# AI-powered document processing API
+# AI Document Processing API with FastAPI
 
 Upload a text PDF, get a job ID immediately, and poll for the summary. This is a local demo intended for a trusted local operator and synthetic documents.
 
