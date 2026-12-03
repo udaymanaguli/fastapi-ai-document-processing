@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+.terraform/
+*.tfstate*
+*.tfvars
+
+.DS_Store
+.env.*
+INTERVIEW.md

@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+psycopg[binary]
+pypdf
+google-genai
+boto3
+
+httpx

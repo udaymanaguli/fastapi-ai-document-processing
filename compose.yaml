@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: documents
+      POSTGRES_USER: documents
+      POSTGRES_PASSWORD: local-demo
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "documents", "-d", "documents"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &database
+      DATABASE_URL: postgresql://documents:local-demo@db/documents
+      DOCUMENT_BUCKET: ${DOCUMENT_BUCKET:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+    ports:
+      - "127.0.0.1:8000:8000"
+  worker:
+    build: .
+    command: ["python", "app.py"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *database
+      SUMMARY_MODE: ${SUMMARY_MODE:-demo}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash-lite}
+volumes:
+  database:
